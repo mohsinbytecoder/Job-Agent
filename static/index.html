@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job-Hunting Agent · Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Job-Hunting Agent</div>
+          <div class="brand-sub">Model · 3 Tools · Loop</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="studio" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Agent Studio</span>
+        </button>
+        <button class="nav-item" data-view="applications" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>Applications</span>
+          <span class="nav-badge" id="navDraftCount">0</span>
+        </button>
+        <button class="nav-item" data-view="profile" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-card-row">
+            <span class="dot" id="configDot"></span>
+            <span id="configStatusText">Checking config...</span>
+          </div>
+          <div class="status-card-model mono" id="sidebarModel">—</div>
+          <div class="status-card-meta">
+            <span>Source: himalayas.app</span>
+            <span>Region: <strong id="sidebarCountry">PK</strong></span>
+          </div>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+          <span class="theme-icon" id="themeIcon">☀</span>
+          <span id="themeLabel">Light mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <main class="main">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Agent Studio</h1>
+          <p class="subtitle" id="pageSubtitle">Run the autonomous loop to discover remote openings, evaluate fit, and draft honest letters.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="pill pill-safe" title="The agent never sends emails or applies automatically">
+            <span class="pill-dot"></span>
+            Human-in-the-loop
+          </div>
+          <div class="pill pill-state" id="runStatePill">
+            <span class="state-dot"></span>
+            <span id="runStateText">Idle</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: AGENT STUDIO -->
+      <section class="view active" id="view-studio">
+        <!-- Metrics strip -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Drafts Saved</div>
+            <div class="metric-value" id="metricDrafts">0</div>
+            <div class="metric-foot">Tracked locally in CSV</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Active Provider</div>
+            <div class="metric-value" id="metricProvider">—</div>
+            <div class="metric-foot mono truncate" id="metricModel">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Remote Filter</div>
+            <div class="metric-value" id="metricRegion">PK</div>
+            <div class="metric-foot">Live via himalayas.app</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Safety Budget</div>
+            <div class="metric-value"><span id="metricMaxSteps">8</span> steps</div>
+            <div class="metric-foot">Drafts capped &lt; 150 words</div>
+          </div>
+        </div>
+
+        <!-- Pipeline Indicator -->
+        <div class="pipeline" aria-label="Agent workflow pipeline">
+          <div class="pipe-node" id="pipe-read_profile">
+            <div class="pipe-index">01</div>
+            <div class="pipe-info">
+              <div class="pipe-title">Read Profile</div>
+              <div class="pipe-desc mono">read_profile()</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-node" id="pipe-search_jobs">
+            <div class="pipe-index">02</div>
+            <div class="pipe-info">
+              <div class="pipe-title">Search Jobs</div>
+              <div class="pipe-desc mono">search_jobs()</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-node" id="pipe-save_application">
+            <div class="pipe-index">03</div>
+            <div class="pipe-info">
+              <div class="pipe-title">Draft &amp; Track</div>
+              <div class="pipe-desc mono">save_application()</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-node" id="pipe-final">
+            <div class="pipe-index">04</div>
+            <div class="pipe-info">
+              <div class="pipe-title">Final Summary</div>
+              <div class="pipe-desc mono">return reply</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-column studio layout -->
+        <div class="studio-grid">
+          <!-- Left: Composer -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Task Prompt</h2>
+              <span class="chip">Loop max: <span id="composerMaxSteps">8</span></span>
+            </div>
+
+            <form id="runForm" class="composer">
+              <label class="sr-only" for="questionInput">Prompt for the job-hunting agent</label>
+              <textarea
+                id="questionInput"
+                rows="4"
+                placeholder="Find one job that fits my profile and draft an application for it."
+              >Find one job that fits my profile and draft an application for it.</textarea>
+
+              <div class="preset-row">
+                <button type="button" class="preset-chip" data-prompt="Find one job that fits my profile and draft an application for it.">
+                  Best profile match
+                </button>
+                <button type="button" class="preset-chip" data-prompt="Search for remote entry-level Agentic AI or Python jobs and draft an application for the closest fit.">
+                  Agentic AI / Python
+                </button>
+                <button type="button" class="preset-chip" data-prompt="Compare two remote AI engineer roles for a fresher and save a draft only for the stronger match.">
+                  Compare &amp; pick top 1
+                </button>
+              </div>
+
+              <div class="composer-actions">
+                <button type="submit" class="btn btn-primary" id="runBtn">
+                  <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span id="runBtnLabel">Run Agent</span>
+                </button>
+                <button type="button" class="btn btn-ghost hidden" id="stopBtn">Stop</button>
+                <button type="button" class="btn btn-ghost" id="clearTraceBtn">Clear</button>
+              </div>
+            </form>
+
+            <!-- Compact recent draft preview for immediate visual richness -->
+            <div class="recent-box" id="recentBox">
+              <div class="recent-box-header">
+                <span>Latest Saved Draft</span>
+                <button class="link-btn" id="jumpAppsBtn" type="button">View all →</button>
+              </div>
+              <div id="recentDraftContent" class="recent-draft-empty">No drafts saved yet. Run the agent to create one.</div>
+            </div>
+          </div>
+
+          <!-- Right: Live Trace & Output -->
+          <div class="panel trace-panel">
+            <div class="panel-header">
+              <h2>Execution Trace</h2>
+              <span class="chip mono" id="traceStepCounter">0 steps</span>
+            </div>
+
+            <div class="trace-body" id="traceBody">
+              <div class="empty-state" id="traceEmpty">
+                <div class="empty-orbit" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                  </svg>
+                </div>
+                <h3>Ready to run your agent</h3>
+                <p>Click <strong>Run Agent</strong> to watch live tool calls stream step by step—from reading <code>profile.md</code> to searching <code>himalayas.app</code> and saving a draft.</p>
+                <div class="empty-rules">
+                  <span>✓ Reads only local <code>profile.md</code></span>
+                  <span>✓ Never fabricates skills</span>
+                  <span>✓ Never auto-sends applications</span>
+                </div>
+              </div>
+
+              <div class="trace-timeline" id="traceTimeline"></div>
+              <div class="final-card hidden" id="finalCard">
+                <div class="final-card-header">
+                  <div class="final-badge">Final Recommendation</div>
+                  <button class="btn btn-sm btn-secondary hidden" id="openSavedDraftBtn" type="button">Open Draft →</button>
+                </div>
+                <div class="markdown-body" id="finalContent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: APPLICATIONS -->
+      <section class="view" id="view-applications">
+        <div class="filter-bar">
+          <div class="filter-pills" id="statusFilters">
+            <button type="button" class="filter-pill active" data-status="all">All</button>
+            <button type="button" class="filter-pill" data-status="draft">Draft</button>
+            <button type="button" class="filter-pill" data-status="reviewed">Reviewed</button>
+            <button type="button" class="filter-pill" data-status="applied">Applied</button>
+            <button type="button" class="filter-pill" data-status="skipped">Skipped</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshAppsBtn">Refresh</button>
+        </div>
+
+        <div class="apps-grid">
+          <div class="panel apps-list-panel">
+            <div class="panel-header">
+              <h2>Tracker</h2>
+              <span class="chip mono" id="appsCountChip">0 items</span>
+            </div>
+            <div class="apps-list" id="appsList"></div>
+          </div>
+
+          <div class="panel apps-editor-panel">
+            <div class="panel-header">
+              <div>
+                <h2 id="editorTitle">Select an application</h2>
+                <div class="editor-meta" id="editorMeta">Choose a row on the left to review or edit its draft letter.</div>
+              </div>
+              <a class="btn btn-sm btn-secondary hidden" id="editorJobLink" href="#" target="_blank" rel="noopener noreferrer">View Job ↗</a>
+            </div>
+
+            <div class="editor-empty" id="editorEmpty">
+              <p>Select a tracked job to inspect, edit, copy, or update its application status.</p>
+            </div>
+
+            <div class="editor-body hidden" id="editorBody">
+              <div class="editor-controls">
+                <div class="control-group">
+                  <label for="statusSelect">Status</label>
+                  <select id="statusSelect">
+                    <option value="draft">Draft</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="applied">Applied</option>
+                    <option value="skipped">Skipped</option>
+                  </select>
+                </div>
+                <div class="word-pill" id="wordCountPill">0 / 150 words</div>
+              </div>
+
+              <label class="sr-only" for="letterEditor">Application draft letter</label>
+              <textarea id="letterEditor" rows="12" placeholder="Write or edit your application letter..."></textarea>
+
+              <div class="editor-actions">
+                <button type="button" class="btn btn-primary" id="saveLetterBtn">Save Changes</button>
+                <button type="button" class="btn btn-secondary" id="copyLetterBtn">Copy Letter</button>
+                <button type="button" class="btn btn-danger-ghost" id="deleteAppBtn">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="privacy-banner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span><strong>Public repo reminder:</strong> Never include your phone number, email address, or home address in <code>profile.md</code>.</span>
+        </div>
+
+        <div class="profile-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="mono">profile.md</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="saveProfileBtn">Save Profile</button>
+            </div>
+            <label class="sr-only" for="profileEditor">Edit profile.md</label>
+            <textarea id="profileEditor" class="mono profile-textarea" rows="14" spellcheck="false"></textarea>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Live Preview</h2>
+              <span class="chip">Read by <span class="mono">read_profile()</span></span>
+            </div>
+            <div class="markdown-body profile-preview" id="profilePreview"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

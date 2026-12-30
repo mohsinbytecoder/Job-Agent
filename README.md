@@ -12,6 +12,8 @@ It never sends anything. You read the draft, fix it, and decide.
 | `agent.py` | The loop. **Read this first.** |
 | `tools.py` | The three tools: read your profile, search jobs, save a draft. |
 | `profile.md` | Your skills and the job you want. **Edit this one.** |
+| `server.py` | Optional local web server (zero extra dependencies) for the Web UI. |
+| `static/` | HTML, CSS, and JS frontend for the Web UI. |
 | `.env.example` | Template for your secret key. |
 
 ## Run it
@@ -31,6 +33,23 @@ It never sends anything. You read the draft, fix it, and decide.
    Need `git`? [git-scm.com/downloads](https://git-scm.com/downloads).
 
 Never put your key in `agent.py` and never commit `.env`. The `.gitignore` already protects you.
+
+## Web UI
+
+Want a visual dashboard instead of the terminal? Start the local web app (no extra packages needed):
+
+```bash
+uv run server.py
+```
+
+Then open **http://127.0.0.1:8000** in your browser.
+
+- **Agent Studio:** Run the agent with live streaming tool-call steps (`read_profile` → `search_jobs` → `save_application`) and a pipeline indicator.
+- **Applications:** Filter saved drafts, inspect/edit cover letters with a `<150 words` counter, update statuses, copy text, and jump to the job link.
+- **Profile:** Edit `profile.md` side-by-side with a live Markdown preview (with a public-repo privacy reminder).
+- **Theme toggle:** Switch between Dark and Light mode from the sidebar.
+
+The server binds locally to `127.0.0.1` and never exposes your `API_KEY` to the browser.
 
 ## Save your change to GitHub
 
